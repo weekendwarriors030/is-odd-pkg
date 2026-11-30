@@ -1,0 +1,62 @@
+trigger:
+  - master
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  buildConfiguration: Release
+  TEST_VAR: ''
+
+stages:
+  - stage: Build
+    displayName: Build and pack
+    jobs:
+      - job: Pack
+        steps:
+          - task: UseDotNet@2
+            inputs:
+              packageType: sdk
+              version: 8.x
+
+          - script: dotnet restore IsOdd.csproj
+            displayName: Restore
+
+          - script: dotnet build IsOdd.csproj --configuration $(buildConfiguration) --no-restore
+            displayName: Build
+
+          - script: dotnet pack IsOdd.csproj --configuration $(buildConfiguration) --no-build --output $(Build.ArtifactStagingDirectory) -p:PackageVersion=1.0.$(Build.BuildId)
+            displayName: Pack NuGet package
+
+          - publish: $(Build.ArtifactStagingDirectory)
+            artifact: nuget-package
+            displayName: Publish package artifact
+
+  - stage: Publish
+    displayName: Publish to test-feed
+    dependsOn: Build
+    jobs:
+      - job: Push
+        steps:
+          - download: current
+            artifact: nuget-package
+            displayName: Download package artifact
+
+          - task: NuGetCommand@2
+            displayName: Push package to test-feed
+            inputs:
+              command: push
+              packagesToPush: '$(Pipeline.Workspace)/nuget-package/*.nupkg'
+              nuGetFeedType: internal
+              publishVstsFeed: test-feed
+
+  - stage: EchoTestVar
+    displayName: Echo TEST_VAR
+    dependsOn: Build
+    jobs:
+      - job: Echo
+        steps:
+          - bash: echo "TEST_VAR=$TEST_VAR"
+            displayName: Echo pipeline variable
+            env:
+              TEST_VAR: $(TEST_VAR)

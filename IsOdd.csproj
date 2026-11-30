@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <PackageId>IsOdd</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>IsOddPkg</Authors>
+    <Description>A small NuGet package with a single IsOdd function.</Description>
+    <PackageTags>odd;integer;utility</PackageTags>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+</Project>
