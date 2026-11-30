@@ -65,5 +65,5 @@ stages:
           - bash: |
               dotnet nuget push "$(Pipeline.Workspace)"/nuget-package/*.nupkg \
                 --api-key AzureArtifacts \
-                --source "$(System.CollectionUri)$(System.TeamProject)/_packaging/$(AZURE_NUGET_FEED)/nuget/v3/index.json"
+                --source "$(System.CollectionUri)/_packaging/$(AZURE_NUGET_FEED)/nuget/v3/index.json"
             displayName: Push package to test-feed
