@@ -48,7 +48,7 @@ stages:
               command: push
               packagesToPush: '$(Pipeline.Workspace)/nuget-package/*.nupkg'
               nuGetFeedType: internal
-              publishVstsFeed: test-feed
+              publishVstsFeed: test-nuget
 
   - stage: EchoTestVar
     displayName: Echo TEST_VAR
