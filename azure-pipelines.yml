@@ -10,6 +10,16 @@ variables:
     value: Release
 
 stages:
+  - stage: EchoTestVar
+    displayName: Echo TEST_VAR
+    jobs:
+      - job: Echo
+        steps:
+          - bash: echo "TEST_VAR=$TEST_VAR"
+            displayName: Echo pipeline variable
+            env:
+              TEST_VAR: $(TEST_VAR)
+
   - stage: Build
     displayName: Build and pack
     jobs:
@@ -55,15 +65,5 @@ stages:
           - bash: |
               dotnet nuget push "$(Pipeline.Workspace)"/nuget-package/*.nupkg \
                 --api-key AzureArtifacts \
-                --source "$(System.CollectionUri)$(System.TeamProjectId)/_packaging/test-feed/nuget/v3/index.json"
+                --source "$(System.CollectionUri)$(System.TeamProjectId)/_packaging/test-nuget/nuget/v3/index.json"
             displayName: Push package to test-feed
-
-  - stage: EchoTestVar
-    displayName: Echo TEST_VAR
-    jobs:
-      - job: Echo
-        steps:
-          - bash: echo "TEST_VAR=$TEST_VAR"
-            displayName: Echo pipeline variable
-            env:
-              TEST_VAR: $(TEST_VAR)
