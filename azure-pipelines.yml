@@ -5,8 +5,9 @@ pool:
   vmImage: ubuntu-latest
 
 variables:
-  buildConfiguration: Release
-  TEST_VAR: ''
+  - group: is_odd_vars
+  - name: buildConfiguration
+    value: Release
 
 stages:
   - stage: Build
@@ -42,13 +43,20 @@ stages:
             artifact: nuget-package
             displayName: Download package artifact
 
-          - task: NuGetCommand@2
-            displayName: Push package to test-feed
+          - task: UseDotNet@2
+            displayName: Install .NET SDK for package push
             inputs:
-              command: push
-              packagesToPush: '$(Pipeline.Workspace)/nuget-package/*.nupkg'
-              nuGetFeedType: internal
-              publishVstsFeed: test-nuget
+              packageType: sdk
+              version: 8.x
+
+          - task: NuGetAuthenticate@1
+            displayName: Authenticate to Azure Artifacts
+
+          - bash: |
+              dotnet nuget push "$(Pipeline.Workspace)"/nuget-package/*.nupkg \
+                --api-key AzureArtifacts \
+                --source "$(System.CollectionUri)$(System.TeamProjectId)/_packaging/test-feed/nuget/v3/index.json"
+            displayName: Push package to test-feed
 
   - stage: EchoTestVar
     displayName: Echo TEST_VAR
