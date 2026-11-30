@@ -60,7 +60,6 @@ stages:
 
   - stage: EchoTestVar
     displayName: Echo TEST_VAR
-    dependsOn: Build
     jobs:
       - job: Echo
         steps:
